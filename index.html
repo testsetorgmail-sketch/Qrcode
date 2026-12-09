@@ -1,100 +1,332 @@
 <!doctype html>
+
 <html lang="id">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#090909">
-  <meta name="description" content="RafzQrGenerator — buat QR code dengan cepat, mudah, dan gratis.">
-  <title>RafzQrGenerator — Create your QR</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
-  <header class="topbar glass">
-    <a class="brand" href="#"><span class="brand-mark">R<span>Q</span></span><span>Rafz<span class="muted">QrGenerator</span></span></a>
-    <a class="top-link" href="#generator">Start creating <span>↗</span></a>
-  </header>
+  <meta name="description" content="RafzQrGenerator — Create your QR code instantly.">  <title>RafzQrGenerator — Create Your QR</title>  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">  <link rel="stylesheet" href="style.css">
+</head><body>  <!-- PARTICLE BACKGROUND --><canvas id="particleCanvas" aria-hidden="true"></canvas>
 
-  <main>
-    <section class="hero reveal">
-      <div class="eyebrow"><i></i> SIMPLE · FAST · FREE</div>
-      <h1>Your ideas.<br><span>One scan away.</span></h1>
-      <p class="hero-copy">Ubah link, teks, Wi-Fi, dan informasi lainnya menjadi QR code dalam beberapa detik.</p>
-      <a class="primary-btn" href="#generator">Buat QR sekarang <span>↓</span></a>
-      <div class="hero-note"><span class="note-line"></span> No account needed. Just create.</div>
-    </section>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>  <!-- NAVBAR -->  <header class="topbar glass"><a class="brand" href="#">
+  <span class="brand-mark">R<span>Q</span></span>
+  <span>Rafz<span class="muted">QrGenerator</span></span>
+</a>
 
-    <section class="how-section reveal">
-      <div class="section-kicker">01 / HOW IT WORKS</div>
-      <div class="how-grid">
-        <article class="how-card glass"><b>01</b><div class="how-icon">⌘</div><h3>Pilih tipe</h3><p>Tentukan informasi yang ingin kamu bagikan.</p></article>
-        <article class="how-card glass"><b>02</b><div class="how-icon">✳</div><h3>Isi detail</h3><p>Masukkan data dan atur tampilan QR-mu.</p></article>
-        <article class="how-card glass"><b>03</b><div class="how-icon">↧</div><h3>Download</h3><p>Simpan hasil QR sebagai gambar PNG.</p></article>
+<a class="top-link" href="#generator">
+  Start creating <span>↗</span>
+</a>
+
+  </header>  <main><!-- HERO -->
+<section class="hero reveal">
+
+  <div class="eyebrow">
+    <i></i>
+    SIMPLE · FAST · FREE
+  </div>
+
+  <h1>
+    Your ideas.<br>
+    <span>One scan away.</span>
+  </h1>
+
+  <p class="hero-copy">
+    Ubah link, teks, Wi-Fi, dan informasi lainnya
+    menjadi QR code dalam beberapa detik.
+  </p>
+
+  <a class="primary-btn" href="#generator">
+    Buat QR sekarang <span>↓</span>
+  </a>
+
+  <div class="hero-note">
+    <span class="note-line"></span>
+    No account needed. Just create.
+  </div>
+
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how-section reveal">
+
+  <div class="section-kicker">01 / HOW IT WORKS</div>
+
+  <div class="how-grid">
+
+    <article class="how-card glass">
+      <b>01</b>
+      <div class="how-icon">⌘</div>
+      <h3>Pilih tipe</h3>
+      <p>Tentukan informasi yang ingin kamu bagikan.</p>
+    </article>
+
+    <article class="how-card glass">
+      <b>02</b>
+      <div class="how-icon">✳</div>
+      <h3>Isi detail</h3>
+      <p>Masukkan data dan atur tampilan QR-mu.</p>
+    </article>
+
+    <article class="how-card glass">
+      <b>03</b>
+      <div class="how-icon">↧</div>
+      <h3>Download</h3>
+      <p>Simpan hasil QR sebagai gambar PNG.</p>
+    </article>
+
+  </div>
+
+</section>
+
+<!-- QR GENERATOR -->
+<section class="generator-section reveal" id="generator">
+
+  <div class="section-heading">
+
+    <div>
+      <div class="section-kicker">02 / QR STUDIO</div>
+      <h2>Build your QR.</h2>
+    </div>
+
+    <span class="live-badge">
+      <i></i> READY TO CREATE
+    </span>
+
+  </div>
+
+  <div class="studio glass">
+
+    <!-- QR TYPES -->
+    <div class="type-panel">
+
+      <div class="panel-label">PILIH JENIS QR</div>
+
+      <div class="type-grid" id="typeGrid">
+
+        <button class="type-card active" data-type="url">
+          <span>↗</span>
+          <b>Website / URL</b>
+          <small>Link website</small>
+        </button>
+
+        <button class="type-card" data-type="text">
+          <span>≡</span>
+          <b>Plain text</b>
+          <small>Teks biasa</small>
+        </button>
+
+        <button class="type-card" data-type="wifi">
+          <span>⌁</span>
+          <b>Wi-Fi</b>
+          <small>Akses jaringan</small>
+        </button>
+
+        <button class="type-card" data-type="email">
+          <span>✉</span>
+          <b>Email</b>
+          <small>Kirim email</small>
+        </button>
+
+        <button class="type-card" data-type="phone">
+          <span>⌕</span>
+          <b>Telepon</b>
+          <small>Nomor telepon</small>
+        </button>
+
+        <button class="type-card" data-type="sms">
+          <span>▤</span>
+          <b>SMS</b>
+          <small>Pesan singkat</small>
+        </button>
+
+        <button class="type-card" data-type="contact">
+          <span>♙</span>
+          <b>Kontak</b>
+          <small>Kartu kontak</small>
+        </button>
+
+        <button class="type-card" data-type="location">
+          <span>◎</span>
+          <b>Lokasi</b>
+          <small>Koordinat Maps</small>
+        </button>
+
       </div>
-    </section>
 
-    <section class="generator-section reveal" id="generator">
-      <div class="section-heading">
-        <div><div class="section-kicker">02 / QR STUDIO</div><h2>Build your QR.</h2></div>
-        <span class="live-badge"><i></i> READY TO CREATE</span>
-      </div>
-      <div class="studio glass">
-        <div class="type-panel">
-          <div class="panel-label">PILIH JENIS QR</div>
-          <div class="type-grid" id="typeGrid">
-            <button class="type-card active" data-type="url"><span>↗</span><b>Website / URL</b><small>Link website</small></button>
-            <button class="type-card" data-type="text"><span>≡</span><b>Plain text</b><small>Teks biasa</small></button>
-            <button class="type-card" data-type="wifi"><span>⌁</span><b>Wi-Fi</b><small>Akses jaringan</small></button>
-            <button class="type-card" data-type="email"><span>✉</span><b>Email</b><small>Kirim email</small></button>
-            <button class="type-card" data-type="phone"><span>⌕</span><b>Telepon</b><small>Nomor telepon</small></button>
-            <button class="type-card" data-type="sms"><span>▤</span><b>SMS</b><small>Pesan singkat</small></button>
-            <button class="type-card" data-type="contact"><span>♙</span><b>Kontak</b><small>Kartu kontak</small></button>
-            <button class="type-card" data-type="location"><span>◎</span><b>Lokasi</b><small>Koordinat maps</small></button>
+    </div>
+
+    <!-- CONFIGURATION -->
+    <div class="work-panel">
+
+      <div class="form-area">
+
+        <div class="panel-label">KONFIGURASI</div>
+
+        <div id="fields"></div>
+
+        <!-- CUSTOMIZATION -->
+        <div class="customize">
+
+          <div class="customize-title">
+            Customize appearance
           </div>
-        </div>
-        <div class="work-panel">
-          <div class="form-area">
-            <div class="panel-label">KONFIGURASI</div>
-            <div id="fields"></div>
-            <div class="customize">
-              <div class="customize-title">Customize appearance</div>
-              <div class="color-row">
-                <label>QR color <input type="color" id="darkColor" value="#111111"></label>
-                <label>Background <input type="color" id="lightColor" value="#ffffff"></label>
-                <label>Size <select id="qrSize"><option value="180">Small</option><option value="240" selected>Medium</option><option value="320">Large</option></select></label>
-              </div>
-              <label class="select-label">Error correction
-                <select id="correction"><option value="L">Low</option><option value="M" selected>Medium</option><option value="Q">Quartile</option><option value="H">High</option></select>
-              </label>
-            </div>
-            <button class="generate-btn" id="generateBtn">Generate QR code <span>→</span></button>
-            <p class="privacy-note">🔒 Data dibuat langsung di browser. Tidak dikirim ke server.</p>
-            <p class="error" id="errorMsg" role="alert"></p>
+
+          <div class="color-row">
+
+            <label>
+              QR color
+              <input type="color" id="darkColor" value="#111111">
+            </label>
+
+            <label>
+              Background
+              <input type="color" id="lightColor" value="#ffffff">
+            </label>
+
+            <label>
+              Size
+              <select id="qrSize">
+                <option value="180">Small</option>
+                <option value="240" selected>Medium</option>
+                <option value="320">Large</option>
+              </select>
+            </label>
+
           </div>
-          <aside class="preview-area">
-            <div class="preview-top"><span>LIVE PREVIEW</span><span class="preview-dot"></span></div>
-            <div class="qr-frame" id="qrFrame"><div class="qr-placeholder"><span>▦</span><b>Your QR appears here</b><small>Pilih tipe dan isi detailnya</small></div><div id="qrcode"></div></div>
-            <div class="preview-caption" id="previewCaption">Belum ada QR code</div>
-            <div class="download-actions"><button id="downloadBtn" class="download-btn" disabled>↓ Download PNG</button><button id="copyBtn" class="copy-btn" disabled title="Salin isi QR">Copy</button></div>
-          </aside>
+
+          <label class="select-label">
+            Error correction
+
+            <select id="correction">
+              <option value="L">Low</option>
+              <option value="M" selected>Medium</option>
+              <option value="Q">Quartile</option>
+              <option value="H">High</option>
+            </select>
+
+          </label>
+
         </div>
+
+        <button class="generate-btn" id="generateBtn">
+          Generate QR code <span>→</span>
+        </button>
+
+        <p class="privacy-note">
+          🔒 Data dibuat langsung di browser.
+          Tidak dikirim ke server.
+        </p>
+
+        <p class="error" id="errorMsg" role="alert"></p>
+
       </div>
-    </section>
 
-    <section class="feature-section reveal">
-      <div class="section-kicker">03 / MADE TO BE SIMPLE</div>
-      <h2>Small tool.<br><span>Useful possibilities.</span></h2>
-      <div class="feature-row"><div class="feature-number">A</div><div><h3>Instant generation</h3><p>QR dibuat langsung di browser tanpa perlu membuat akun.</p></div><div class="feature-arrow">↗</div></div>
-      <div class="feature-row"><div class="feature-number">B</div><div><h3>Flexible styling</h3><p>Atur warna foreground, background, ukuran, dan tingkat koreksi.</p></div><div class="feature-arrow">↗</div></div>
-      <div class="feature-row"><div class="feature-number">C</div><div><h3>Ready to share</h3><p>Unduh QR code dalam format PNG dan bagikan ke mana saja.</p></div><div class="feature-arrow">↗</div></div>
-    </section>
-  </main>
-  <footer><a class="brand" href="#"><span class="brand-mark">R<span>Q</span></span><span>Rafz<span class="muted">QrGenerator</span></span></a><span>Made for sharing good ideas. © <span id="year"></span></span></footer>
+      <!-- PREVIEW -->
+      <aside class="preview-area">
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <script src="script.js"></script>
-</body>
+        <div class="preview-top">
+          <span>LIVE PREVIEW</span>
+          <span class="preview-dot"></span>
+        </div>
+
+        <div class="qr-frame" id="qrFrame">
+
+          <div class="qr-placeholder">
+            <span>▦</span>
+            <b>Your QR appears here</b>
+            <small>Pilih tipe dan isi detailnya</small>
+          </div>
+
+          <div id="qrcode"></div>
+
+        </div>
+
+        <div class="preview-caption" id="previewCaption">
+          Belum ada QR code
+        </div>
+
+        <div class="download-actions">
+
+          <button id="downloadBtn" class="download-btn" disabled>
+            ↓ Download PNG
+          </button>
+
+          <button id="copyBtn" class="copy-btn" disabled>
+            Copy
+          </button>
+
+        </div>
+
+      </aside>
+
+    </div>
+
+  </div>
+
+</section>
+
+<!-- FEATURES -->
+<section class="feature-section reveal">
+
+  <div class="section-kicker">03 / MADE TO BE SIMPLE</div>
+
+  <h2>
+    Small tool.<br>
+    <span>Useful possibilities.</span>
+  </h2>
+
+  <div class="feature-row">
+
+    <div class="feature-number">A</div>
+
+    <div>
+      <h3>Instant generation</h3>
+      <p>QR dibuat langsung di browser tanpa perlu membuat akun.</p>
+    </div>
+
+    <div class="feature-arrow">↗</div>
+
+  </div>
+
+  <div class="feature-row">
+
+    <div class="feature-number">B</div>
+
+    <div>
+      <h3>Flexible styling</h3>
+      <p>Atur warna, ukuran, dan tingkat koreksi QR.</p>
+    </div>
+
+    <div class="feature-arrow">↗</div>
+
+  </div>
+
+  <div class="feature-row">
+
+    <div class="feature-number">C</div>
+
+    <div>
+      <h3>Ready to share</h3>
+      <p>Unduh QR code dalam format PNG dan bagikan ke mana saja.</p>
+    </div>
+
+    <div class="feature-arrow">↗</div>
+
+  </div>
+
+</section>
+
+  </main>  <!-- FOOTER -->  <footer><a class="brand" href="#">
+  <span class="brand-mark">R<span>Q</span></span>
+  <span>Rafz<span class="muted">QrGenerator</span></span>
+</a>
+
+<span>
+  Made for sharing good ideas.
+  © <span id="year"></span>
+</span>
+
+  </footer>  <!-- QR LIBRARY -->  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>  <!-- MAIN JAVASCRIPT -->  <script src="script.js"></script></body>
 </html>
