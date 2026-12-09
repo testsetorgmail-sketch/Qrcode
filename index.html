@@ -1,21 +1,21 @@
-<!doctype html>
-
-<html lang="id">
+<!DOCTYPE html><html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#090909">
-  <meta name="description" content="RafzQrGenerator — Create your QR code instantly.">  <title>RafzQrGenerator — Create Your QR</title>  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">  <link rel="stylesheet" href="style.css">
-</head><body>  <!-- PARTICLE BACKGROUND --><canvas id="particleCanvas" aria-hidden="true"></canvas>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090909">  <meta name="description" content="RafzQrGenerator — Create your QR code instantly, beautifully and for free.">  <title>RafzQrGenerator — Create Your QR</title>  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">  <link rel="stylesheet" href="style.css">
+</head><body>  <!-- BACKGROUND --><canvas id="particleCanvas"></canvas>
 
   <div class="ambient ambient-one"></div>
-  <div class="ambient ambient-two"></div>  <!-- NAVBAR -->  <header class="topbar glass"><a class="brand" href="#">
+  <div class="ambient ambient-two"></div>  <!-- NAVBAR -->  <header class="topbar glass"><a href="#" class="brand">
   <span class="brand-mark">R<span>Q</span></span>
-  <span>Rafz<span class="muted">QrGenerator</span></span>
+
+  <span>
+    Rafz<span class="muted">QrGenerator</span>
+  </span>
 </a>
 
-<a class="top-link" href="#generator">
+<a href="#generator" class="top-link">
   Start creating <span>↗</span>
 </a>
 
@@ -37,7 +37,7 @@
     menjadi QR code dalam beberapa detik.
   </p>
 
-  <a class="primary-btn" href="#generator">
+  <a href="#generator" class="primary-btn">
     Buat QR sekarang <span>↓</span>
   </a>
 
@@ -46,12 +46,20 @@
     No account needed. Just create.
   </div>
 
+  <div class="hero-scroll">
+    SCROLL TO EXPLORE
+    <span>↓</span>
+  </div>
+
 </section>
+
 
 <!-- HOW IT WORKS -->
 <section class="how-section reveal">
 
-  <div class="section-kicker">01 / HOW IT WORKS</div>
+  <div class="section-kicker">
+    01 / HOW IT WORKS
+  </div>
 
   <div class="how-grid">
 
@@ -80,28 +88,36 @@
 
 </section>
 
-<!-- QR GENERATOR -->
+
+<!-- GENERATOR -->
 <section class="generator-section reveal" id="generator">
 
   <div class="section-heading">
 
     <div>
-      <div class="section-kicker">02 / QR STUDIO</div>
+      <div class="section-kicker">
+        02 / QR STUDIO
+      </div>
+
       <h2>Build your QR.</h2>
     </div>
 
     <span class="live-badge">
-      <i></i> READY TO CREATE
+      <i></i>
+      READY TO CREATE
     </span>
 
   </div>
+
 
   <div class="studio glass">
 
     <!-- QR TYPES -->
     <div class="type-panel">
 
-      <div class="panel-label">PILIH JENIS QR</div>
+      <div class="panel-label">
+        PILIH JENIS QR
+      </div>
 
       <div class="type-grid" id="typeGrid">
 
@@ -157,14 +173,18 @@
 
     </div>
 
+
     <!-- CONFIGURATION -->
     <div class="work-panel">
 
       <div class="form-area">
 
-        <div class="panel-label">KONFIGURASI</div>
+        <div class="panel-label">
+          KONFIGURASI
+        </div>
 
         <div id="fields"></div>
+
 
         <!-- CUSTOMIZATION -->
         <div class="customize">
@@ -205,10 +225,10 @@
               <option value="Q">Quartile</option>
               <option value="H">High</option>
             </select>
-
           </label>
 
         </div>
+
 
         <button class="generate-btn" id="generateBtn">
           Generate QR code <span>→</span>
@@ -222,6 +242,7 @@
         <p class="error" id="errorMsg" role="alert"></p>
 
       </div>
+
 
       <!-- PREVIEW -->
       <aside class="preview-area">
@@ -267,15 +288,19 @@
 
 </section>
 
+
 <!-- FEATURES -->
 <section class="feature-section reveal">
 
-  <div class="section-kicker">03 / MADE TO BE SIMPLE</div>
+  <div class="section-kicker">
+    03 / MADE TO BE SIMPLE
+  </div>
 
   <h2>
     Small tool.<br>
     <span>Useful possibilities.</span>
   </h2>
+
 
   <div class="feature-row">
 
@@ -283,12 +308,15 @@
 
     <div>
       <h3>Instant generation</h3>
-      <p>QR dibuat langsung di browser tanpa perlu membuat akun.</p>
+      <p>
+        QR dibuat langsung di browser tanpa perlu membuat akun.
+      </p>
     </div>
 
     <div class="feature-arrow">↗</div>
 
   </div>
+
 
   <div class="feature-row">
 
@@ -296,12 +324,15 @@
 
     <div>
       <h3>Flexible styling</h3>
-      <p>Atur warna, ukuran, dan tingkat koreksi QR.</p>
+      <p>
+        Atur warna, ukuran, dan tingkat koreksi QR.
+      </p>
     </div>
 
     <div class="feature-arrow">↗</div>
 
   </div>
+
 
   <div class="feature-row">
 
@@ -309,7 +340,9 @@
 
     <div>
       <h3>Ready to share</h3>
-      <p>Unduh QR code dalam format PNG dan bagikan ke mana saja.</p>
+      <p>
+        Unduh QR code dalam format PNG dan bagikan ke mana saja.
+      </p>
     </div>
 
     <div class="feature-arrow">↗</div>
@@ -318,9 +351,12 @@
 
 </section>
 
-  </main>  <!-- FOOTER -->  <footer><a class="brand" href="#">
+  </main>  <!-- FOOTER -->  <footer><a href="#" class="brand">
   <span class="brand-mark">R<span>Q</span></span>
-  <span>Rafz<span class="muted">QrGenerator</span></span>
+
+  <span>
+    Rafz<span class="muted">QrGenerator</span>
+  </span>
 </a>
 
 <span>
@@ -328,5 +364,5 @@
   © <span id="year"></span>
 </span>
 
-  </footer>  <!-- QR LIBRARY -->  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>  <!-- MAIN JAVASCRIPT -->  <script src="script.js"></script></body>
+  </footer>  <!-- QR LIBRARY -->  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>  <!-- APPLICATION -->  <script src="script.js"></script></body>
 </html>
