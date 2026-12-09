@@ -1,32 +1,69 @@
+/* ==========================================
+RAFZ Q R GENERATOR
+LIQUID GLASS DESIGN
+========================================== */
+
+:root {
+--bg: #090909;
+--panel: rgba(255,255,255,.045);
+--white: #f4f4f4;
+--muted: #888;
+--border: rgba(255,255,255,.12);
+--glass: rgba(255,255,255,.055);
+}
+
 * {
   box-sizing: border-box;
   }
 
 html {
 scroll-behavior: smooth;
-scroll-padding-top: 90px;
+scroll-padding-top: 100px;
 }
 
 body {
 margin: 0;
-background: #090909;
-color: #f4f4f4;
+background: var(--bg);
+color: var(--white);
 font-family: "DM Sans", sans-serif;
 overflow-x: hidden;
 }
 
-body:before {
+a, button {
+-webkit-tap-highlight-color: transparent;
+}
+
+button, input, select {
+font-family: inherit;
+}
+
+/* ==========================================
+BACKGROUND
+========================================== */
+
+body::before {
 content: "";
 position: fixed;
 inset: 0;
 z-index: -2;
+
 background:
 radial-gradient(
 ellipse at 50% 0%,
-#292929 0%,
-#111 42%,
-#080808 100%
+#303030 0%,
+#171717 35%,
+#090909 75%
 );
+}
+
+#particleCanvas {
+position: fixed;
+inset: 0;
+width: 100%;
+height: 100%;
+z-index: 0;
+pointer-events: none;
+opacity: .55;
 }
 
 .ambient {
@@ -34,8 +71,8 @@ position: fixed;
 width: 380px;
 height: 380px;
 border-radius: 50%;
-filter: blur(110px);
-opacity: .13;
+filter: blur(120px);
+opacity: .12;
 pointer-events: none;
 z-index: 0;
 }
@@ -52,37 +89,53 @@ right: -250px;
 top: 55%;
 }
 
-/* GLASS EFFECT */
+/* ==========================================
+GLASS
+========================================== */
 
 .glass {
-background: linear-gradient(
+background:
+linear-gradient(
 135deg,
 rgba(255,255,255,.085),
-rgba(255,255,255,.025)
+rgba(255,255,255,.018)
 );
 
-border: 1px solid rgba(255,255,255,.12);
+border: 1px solid var(--border);
 
 box-shadow:
-0 20px 70px rgba(0,0,0,.28),
-inset 0 1px rgba(255,255,255,.08);
+0 20px 70px rgba(0,0,0,.3),
+inset 0 1px rgba(255,255,255,.09);
 
-backdrop-filter: blur(22px);
--webkit-backdrop-filter: blur(22px);
+backdrop-filter: blur(25px);
+-webkit-backdrop-filter: blur(25px);
 }
 
-/* NAVBAR */
+/* ==========================================
+MAIN LAYERS
+========================================== */
+
+.topbar,
+main,
+footer {
+position: relative;
+z-index: 1;
+}
+
+/* ==========================================
+NAVBAR
+========================================== */
 
 .topbar {
-height: 70px;
+height: 72px;
 position: sticky;
 top: 14px;
-z-index: 10;
+z-index: 20;
 
 max-width: 1160px;
 margin: 14px auto 0;
 
-border-radius: 18px;
+border-radius: 20px;
 padding: 0 24px;
 
 display: flex;
@@ -104,9 +157,8 @@ font-size: 15px;
 }
 
 .brand-mark {
-width: 34px;
-height: 34px;
-
+width: 36px;
+height: 36px;
 border-radius: 11px;
 
 background: #eee;
@@ -115,7 +167,7 @@ color: #111;
 display: grid;
 place-items: center;
 
-font-size: 16px;
+font-size: 17px;
 letter-spacing: -2px;
 }
 
@@ -132,6 +184,11 @@ font-weight: 500;
 color: #ddd;
 text-decoration: none;
 font-size: 12px;
+transition: .25s;
+}
+
+.top-link:hover {
+color: white;
 }
 
 .top-link span {
@@ -139,11 +196,13 @@ margin-left: 8px;
 color: #aaa;
 }
 
-/* HERO */
+/* ==========================================
+HERO
+========================================== */
 
 .hero {
 max-width: 1000px;
-margin: 125px auto 150px;
+margin: 130px auto 150px;
 padding: 0 24px;
 text-align: center;
 }
@@ -162,10 +221,11 @@ display: inline-flex;
 align-items: center;
 gap: 9px;
 
-border: 1px solid #333;
+border: 1px solid #ffffff20;
 border-radius: 30px;
 
-padding: 9px 14px;
+padding: 10px 15px;
+background: rgba(255,255,255,.025);
 }
 
 .eyebrow i,
@@ -180,7 +240,7 @@ box-shadow: 0 0 12px #fff;
 .hero h1 {
 font: 700 clamp(54px, 9vw, 100px)/.99 "Space Grotesk";
 letter-spacing: -6px;
-margin: 28px 0 22px;
+margin: 30px 0 22px;
 }
 
 .hero h1 span,
@@ -196,6 +256,10 @@ margin: 0 auto;
 font-size: 15px;
 line-height: 1.8;
 }
+
+/* ==========================================
+BUTTONS
+========================================== */
 
 .primary-btn,
 .generate-btn {
@@ -226,7 +290,7 @@ margin-top: 32px;
 .primary-btn:hover,
 .generate-btn:hover {
 transform: translateY(-3px);
-background: #fff;
+background: white;
 box-shadow: 0 10px 35px #ffffff20;
 }
 
@@ -249,7 +313,36 @@ width: 30px;
 background: #555;
 }
 
-/* HOW IT WORKS */
+.hero-scroll {
+margin-top: 90px;
+color: #555;
+font-size: 9px;
+letter-spacing: 2px;
+
+display: flex;
+flex-direction: column;
+gap: 12px;
+align-items: center;
+}
+
+.hero-scroll span {
+font-size: 17px;
+animation: scrollDown 1.5s infinite;
+}
+
+@keyframes scrollDown {
+0%, 100% {
+transform: translateY(0);
+}
+
+50% {
+transform: translateY(6px);
+}
+}
+
+/* ==========================================
+SECTION
+========================================== */
 
 .how-section,
 .generator-section,
@@ -258,6 +351,10 @@ max-width: 1080px;
 margin: 0 auto 150px;
 padding: 0 24px;
 }
+
+/* ==========================================
+HOW IT WORKS
+========================================== */
 
 .how-grid {
 display: grid;
@@ -282,7 +379,7 @@ transform: translateY(-6px);
 background: rgba(255,255,255,.09);
 }
 
-.how-card>b {
+.how-card > b {
 font-size: 10px;
 color: #666;
 }
@@ -307,7 +404,9 @@ color: #888;
 margin: 0;
 }
 
-/* GENERATOR */
+/* ==========================================
+GENERATOR HEADING
+========================================== */
 
 .section-heading {
 display: flex;
@@ -344,7 +443,9 @@ border-radius: 24px;
 overflow: hidden;
 }
 
-/* QR TYPES */
+/* ==========================================
+QR TYPES
+========================================== */
 
 .type-panel {
 padding: 25px;
@@ -377,7 +478,7 @@ transition: .2s;
 min-height: 93px;
 }
 
-.type-card>span {
+.type-card > span {
 font-size: 19px;
 color: #aaa;
 }
@@ -402,16 +503,17 @@ border-color: #aaa;
 box-shadow: inset 0 0 0 1px #ffffff12;
 }
 
-.type-card.active>span {
+.type-card.active > span {
 color: #fff;
 }
 
-/* WORK PANEL */
+/* ==========================================
+WORK PANEL
+========================================== */
 
 .work-panel {
 display: grid;
 grid-template-columns: 1.15fr .85fr;
-gap: 0;
 }
 
 .form-area {
@@ -466,7 +568,9 @@ font-size: 10px;
 margin-top: 6px;
 }
 
-/* CUSTOMIZE */
+/* ==========================================
+CUSTOMIZATION
+========================================== */
 
 .customize {
 margin-top: 25px;
@@ -493,7 +597,7 @@ display: grid;
 gap: 8px;
 }
 
-.color-row input[type=color] {
+.color-row input[type="color"] {
 width: 100%;
 height: 38px;
 
@@ -516,7 +620,9 @@ margin-top: 15px;
 margin-top: 8px;
 }
 
-/* BUTTONS */
+/* ==========================================
+GENERATE BUTTON
+========================================== */
 
 .generate-btn {
 width: 100%;
@@ -537,7 +643,9 @@ font-size: 11px;
 min-height: 15px;
 }
 
-/* QR PREVIEW */
+/* ==========================================
+PREVIEW
+========================================== */
 
 .preview-area {
 padding: 27px;
@@ -610,6 +718,7 @@ display: none;
 line-height: 0;
 padding: 10px;
 border-radius: 8px;
+background: white;
 }
 
 #qrcode img,
@@ -628,6 +737,10 @@ overflow: hidden;
 text-overflow: ellipsis;
 white-space: nowrap;
 }
+
+/* ==========================================
+DOWNLOAD
+========================================== */
 
 .download-actions {
 display: flex;
@@ -663,7 +776,9 @@ opacity: .35;
 cursor: not-allowed;
 }
 
-/* FEATURES */
+/* ==========================================
+FEATURES
+========================================== */
 
 .feature-section {
 max-width: 850px;
@@ -689,9 +804,17 @@ color: #666;
 
 .feature-arrow {
 color: #777;
+transition: .2s;
 }
 
-/* FOOTER */
+.feature-row:hover .feature-arrow {
+color: white;
+transform: translate(3px,-3px);
+}
+
+/* ==========================================
+FOOTER
+========================================== */
 
 footer {
 max-width: 1160px;
@@ -705,17 +828,19 @@ justify-content: space-between;
 align-items: center;
 }
 
-footer>span {
+footer > span {
 font-size: 10px;
 color: #666;
 }
 
-/* SCROLL ANIMATION */
+/* ==========================================
+SCROLL REVEAL
+CONTENT ALWAYS VISIBLE
+========================================== */
 
 .reveal {
-opacity: 0;
-transform: translateY(35px);
-
+opacity: 1;
+transform: translateY(0);
 transition:
 opacity .8s ease,
 transform .8s cubic-bezier(.2,.7,.2,1);
@@ -726,34 +851,11 @@ opacity: 1;
 transform: translateY(0);
 }
 
-/* PARTICLE BACKGROUND */
+/* ==========================================
+MOBILE RESPONSIVE
+========================================== */
 
-#particleCanvas {
-position: fixed;
-inset: 0;
-
-width: 100%;
-height: 100%;
-
-z-index: 0;
-pointer-events: none;
-opacity: .72;
-}
-
-.topbar,
-main,
-footer {
-position: relative;
-z-index: 1;
-}
-
-.ambient {
-z-index: 0;
-}
-
-/* MOBILE RESPONSIVE */
-
-@media(max-width:700px) {
+@media (max-width: 700px) {
 
 body {
 font-size: 14px;
@@ -782,6 +884,8 @@ border-radius: 10px;
 .top-link {
 font-size: 11px;
 }
+
+/* HERO */
 
 .hero {
 margin: 88px auto 92px;
@@ -815,6 +919,12 @@ margin-top: 23px;
 font-size: 9px;
 }
 
+.hero-scroll {
+margin-top: 65px;
+}
+
+/* SECTIONS */
+
 .how-section,
 .generator-section,
 .feature-section {
@@ -822,6 +932,8 @@ width: 100%;
 margin: 0 auto 88px;
 padding: 0 14px;
 }
+
+/* HOW */
 
 .how-grid {
 grid-template-columns: 1fr;
@@ -833,36 +945,22 @@ margin-top: 18px;
 min-height: 0;
 padding: 16px 17px;
 border-radius: 15px;
-
-display: grid;
-grid-template-columns: 34px 1fr;
-column-gap: 12px;
-align-items: center;
-
-}
-
-.how-card>b {
-grid-row: 1/3;
-align-self: start;
-padding-top: 4px;
 }
 
 .how-icon {
-grid-column: 2;
-margin: 0 0 5px;
+margin: 15px 0 8px;
 font-size: 20px;
 }
 
 .how-card h3 {
-grid-column: 2;
 font-size: 15px;
-margin: 0 0 4px;
 }
 
 .how-card p {
-grid-column: 2;
 font-size: 11px;
 }
+
+/* GENERATOR */
 
 .section-heading {
 align-items: flex-start;
@@ -885,6 +983,8 @@ font-size: 8px;
 border-radius: 19px;
 }
 
+/* TYPES */
+
 .type-panel {
 padding: 17px 14px;
 }
@@ -902,7 +1002,7 @@ border-radius: 11px;
 gap: 4px;
 }
 
-.type-card>span {
+.type-card > span {
 font-size: 17px;
 }
 
@@ -913,6 +1013,8 @@ font-size: 11px;
 .type-card small {
 font-size: 9px;
 }
+
+/* FORM */
 
 .work-panel {
 grid-template-columns: minmax(0,1fr);
@@ -939,6 +1041,8 @@ padding: 12px;
 min-height: 90px;
 }
 
+/* CUSTOMIZATION */
+
 .customize {
 margin-top: 21px;
 padding-top: 17px;
@@ -958,7 +1062,7 @@ font-size: 9px;
 min-width: 0;
 }
 
-.color-row input[type=color] {
+.color-row input[type="color"] {
 height: 36px;
 }
 
@@ -971,10 +1075,14 @@ padding: 10px 6px;
 font-size: 10px;
 }
 
+/* BUTTON */
+
 .generate-btn {
 margin-top: 18px;
 padding: 14px;
 }
+
+/* PREVIEW */
 
 .preview-area {
 padding: 19px 15px 20px;
@@ -997,6 +1105,8 @@ padding: 12px 8px;
 font-size: 10px;
 }
 
+/* FEATURES */
+
 .feature-section h2 {
 margin: 17px 0 27px;
 }
@@ -1015,6 +1125,8 @@ font-size: 14px;
 font-size: 10px;
 }
 
+/* FOOTER */
+
 footer {
 padding: 22px 16px 28px;
 gap: 13px;
@@ -1022,18 +1134,21 @@ align-items: flex-start;
 flex-direction: column;
 }
 
-footer>span {
+footer > span {
 font-size: 9px;
 }
 
 #particleCanvas {
-opacity: .52;
-}
+opacity: .42;
 }
 
-/* SMALL MOBILE */
+}
 
-@media(max-width:380px) {
+/* ==========================================
+SMALL MOBILE
+========================================== */
+
+@media (max-width: 380px) {
 
 .hero h1 {
 font-size: 46px;
@@ -1062,26 +1177,25 @@ padding-right: 12px;
 
 }
 
-/* REDUCED MOTION */
+/* ==========================================
+REDUCED MOTION
+========================================== */
 
-@media(prefers-reduced-motion:reduce) {
+@media (prefers-reduced-motion: reduce) {
 
 html {
 scroll-behavior: auto;
 }
 
-.reveal {
-opacity: 1;
-transform: none;
-transition: none;
+*,
+*::before,
+*::after {
+animation-duration: .01ms !important;
+transition-duration: .01ms !important;
 }
 
 #particleCanvas {
 display: none;
 }
-
-* {
-  transition: none !important;
-  }
 
 }
