@@ -1,15 +1,24 @@
 // ==========================================
-// RAFZ Q R GENERATOR
-// VERSION 2.0
+// RAFZ QR GENERATOR
+// VERSION 3.0
+// STABLE EDITION
 // ==========================================
 
 "use strict";
 
+
+// ==========================================
+// DOM HELPER
+// ==========================================
+
 const $ = (id) => document.getElementById(id);
 
+const select = (selector) => document.querySelector(selector);
+
 let currentType = "url";
-let qrInstance = null;
 let generatedData = "";
+let qrInstance = null;
+
 
 // ==========================================
 // INITIALIZATION
@@ -17,19 +26,43 @@ let generatedData = "";
 
 document.addEventListener("DOMContentLoaded", () => {
 
-    $("year").textContent = new Date().getFullYear();
+    try {
 
-    initializeTypes();
-    initializeFields();
-    initializeGenerator();
-    initializeParticles();
-    initializeStackAnimation();
+        initializeYear();
+        initializeTypes();
+        initializeFields();
+        initializeGenerator();
+        initializeParticles();
+        initializeStackAnimation();
+
+        console.log("RafzQrGenerator initialized successfully.");
+
+    } catch (error) {
+
+        console.error("Initialization error:", error);
+
+    }
 
 });
 
 
 // ==========================================
-// QR TYPE CONFIGURATION
+// YEAR
+// ==========================================
+
+function initializeYear() {
+
+    const year = $("year");
+
+    if (year) {
+        year.textContent = new Date().getFullYear();
+    }
+
+}
+
+
+// ==========================================
+// QR TYPE FIELDS
 // ==========================================
 
 const typeFields = {
@@ -95,7 +128,10 @@ const typeFields = {
 
         <div class="field">
             <label>Message</label>
-            <textarea id="emailMessage" placeholder="Pesan email..."></textarea>
+            <textarea
+                id="emailMessage"
+                placeholder="Pesan email..."
+            ></textarea>
         </div>
     `,
 
@@ -122,7 +158,10 @@ const typeFields = {
 
         <div class="field">
             <label>Message</label>
-            <textarea id="smsMessage" placeholder="Isi pesan..."></textarea>
+            <textarea
+                id="smsMessage"
+                placeholder="Isi pesan..."
+            ></textarea>
         </div>
     `,
 
@@ -139,12 +178,16 @@ const typeFields = {
 
         <div class="field">
             <label>Email</label>
-            <input id="contactEmail" type="email" placeholder="email@example.com">
+            <input
+                id="contactEmail"
+                type="email"
+                placeholder="email@example.com"
+            >
         </div>
 
         <div class="field">
             <label>Organization</label>
-            <input id="contactOrg" placeholder="Nama organisasi (opsional)">
+            <input id="contactOrg" placeholder="Nama organisasi">
         </div>
     `,
 
@@ -169,14 +212,14 @@ const typeFields = {
             >
         </div>
 
-        <small>Masukkan koordinat lokasi Google Maps.</small>
+        <small>Masukkan koordinat Google Maps.</small>
     `
 
 };
 
 
 // ==========================================
-// INITIALIZE QR TYPES
+// TYPE SELECTION
 // ==========================================
 
 function initializeTypes() {
@@ -197,27 +240,27 @@ function initializeTypes() {
 
             initializeFields();
 
-            $("errorMsg").textContent = "";
+            resetPreview();
 
-            $("previewCaption").textContent = "Belum ada QR code";
+            clearError();
 
-            $("qrcode").innerHTML = "";
-            $("qrcode").style.display = "none";
+            // Scroll menuju konfigurasi di mobile
+            if (window.innerWidth <= 700) {
 
-            $(".qr-placeholder").style.display = "flex";
+                const form = $("fields");
 
-            generatedData = "";
+                if (form) {
 
-            $("downloadBtn").disabled = true;
-            $("copyBtn").disabled = true;
+                    setTimeout(() => {
 
-            // Scroll kecil menuju konfigurasi
-            if (window.innerWidth < 700) {
+                        form.scrollIntoView({
+                            behavior: "smooth",
+                            block: "center"
+                        });
 
-                $("fields").scrollIntoView({
-                    behavior: "smooth",
-                    block: "center"
-                });
+                    }, 100);
+
+                }
 
             }
 
@@ -229,14 +272,96 @@ function initializeTypes() {
 
 
 // ==========================================
-// DYNAMIC INPUT FIELDS
+// DYNAMIC FIELDS
 // ==========================================
 
 function initializeFields() {
 
-    const fields = $("fields");
+    const container = $("fields");
 
-    fields.innerHTML = typeFields[currentType];
+    if (!container) {
+        console.error("Fields container not found.");
+        return;
+    }
+
+    container.innerHTML =
+        typeFields[currentType] || typeFields.url;
+
+}
+
+
+// ==========================================
+// PREVIEW RESET
+// ==========================================
+
+function resetPreview() {
+
+    const qr = $("qrcode");
+    const placeholder = select(".qr-placeholder");
+
+    if (qr) {
+
+        qr.innerHTML = "";
+        qr.style.display = "none";
+
+    }
+
+    if (placeholder) {
+
+        placeholder.style.display = "flex";
+
+    }
+
+    generatedData = "";
+    qrInstance = null;
+
+    const download = $("downloadBtn");
+    const copy = $("copyBtn");
+
+    if (download) download.disabled = true;
+    if (copy) copy.disabled = true;
+
+    const caption = $("previewCaption");
+
+    if (caption) {
+        caption.textContent = "Belum ada QR code";
+    }
+
+}
+
+
+// ==========================================
+// ERROR HANDLING
+// ==========================================
+
+function showError(message) {
+
+    const error = $("errorMsg");
+
+    if (error) {
+        error.textContent = message;
+    }
+
+}
+
+function clearError() {
+
+    const error = $("errorMsg");
+
+    if (error) {
+        error.textContent = "";
+    }
+
+}
+
+
+// ==========================================
+// ESCAPE WIFI DATA
+// ==========================================
+
+function escapeWifi(value) {
+
+    return value.replace(/([\\;,:"])/g, "\\$1");
 
 }
 
@@ -249,9 +374,10 @@ function getQRData() {
 
     switch (currentType) {
 
+        // WEBSITE
         case "url": {
 
-            const value = $("urlInput").value.trim();
+            const value = $("urlInput")?.value.trim();
 
             if (!value) {
                 throw new Error("Masukkan URL website terlebih dahulu.");
@@ -260,102 +386,119 @@ function getQRData() {
             let parsed;
 
             try {
+
                 parsed = new URL(value);
+
             } catch {
-                throw new Error("Format URL tidak valid.");
+
+                throw new Error("URL tidak valid. Contoh: https://google.com");
+
             }
 
             if (!["http:", "https:"].includes(parsed.protocol)) {
+
                 throw new Error("URL harus menggunakan HTTP atau HTTPS.");
+
             }
 
             return value;
+
         }
 
 
+        // TEXT
         case "text": {
 
-            const value = $("textInput").value.trim();
+            const value = $("textInput")?.value.trim();
 
             if (!value) {
                 throw new Error("Masukkan teks terlebih dahulu.");
             }
 
             return value;
+
         }
 
 
+        // WIFI
         case "wifi": {
 
-            const name = $("wifiName").value.trim();
-            const password = $("wifiPassword").value;
-            const security = $("wifiSecurity").value;
+            const name = $("wifiName")?.value.trim();
+            const password = $("wifiPassword")?.value || "";
+            const security = $("wifiSecurity")?.value || "WPA";
 
             if (!name) {
                 throw new Error("Masukkan nama jaringan Wi-Fi.");
             }
 
-            const escapeWifi = value =>
-                value.replace(/([\\;,:"])/g, "\\$1");
-
             return `WIFI:T:${security};S:${escapeWifi(name)};P:${escapeWifi(password)};;`;
+
         }
 
 
+        // EMAIL
         case "email": {
 
-            const email = $("emailAddress").value.trim();
+            const email = $("emailAddress")?.value.trim();
 
             if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+
                 throw new Error("Masukkan alamat email yang valid.");
+
             }
 
             const subject = encodeURIComponent(
-                $("emailSubject").value
+                $("emailSubject")?.value || ""
             );
 
             const message = encodeURIComponent(
-                $("emailMessage").value
+                $("emailMessage")?.value || ""
             );
 
             return `mailto:${email}?subject=${subject}&body=${message}`;
+
         }
 
 
+        // PHONE
         case "phone": {
 
-            const phone = $("phoneNumber").value.trim();
+            const phone = $("phoneNumber")?.value.trim();
 
             if (!phone) {
                 throw new Error("Masukkan nomor telepon.");
             }
 
             return `tel:${phone}`;
+
         }
 
 
+        // SMS
         case "sms": {
 
-            const phone = $("smsNumber").value.trim();
+            const phone = $("smsNumber")?.value.trim();
 
             if (!phone) {
                 throw new Error("Masukkan nomor telepon.");
             }
 
             const message = encodeURIComponent(
-                $("smsMessage").value
+                $("smsMessage")?.value || ""
             );
 
             return `smsto:${phone}:${message}`;
+
         }
 
 
+        // CONTACT
         case "contact": {
 
-            const name = $("contactName").value.trim();
-            const phone = $("contactPhone").value.trim();
-            const email = $("contactEmail").value.trim();
-            const org = $("contactOrg").value.trim();
+            const name = $("contactName")?.value.trim();
+            const phone = $("contactPhone")?.value.trim();
+            const email = $("contactEmail")?.value.trim();
+            const org = $("contactOrg")?.value.trim();
 
             if (!name) {
                 throw new Error("Masukkan nama kontak.");
@@ -370,16 +513,20 @@ function getQRData() {
                 `ORG:${org}`,
                 "END:VCARD"
             ].join("\n");
+
         }
 
 
+        // LOCATION
         case "location": {
 
-            const lat = $("latitude").value.trim();
-            const lng = $("longitude").value.trim();
+            const lat = $("latitude")?.value;
+            const lng = $("longitude")?.value;
 
-            if (lat === "" || lng === "") {
+            if (lat === "" || lng === "" || lat == null || lng == null) {
+
                 throw new Error("Masukkan latitude dan longitude.");
+
             }
 
             const latitude = Number(lat);
@@ -393,15 +540,19 @@ function getQRData() {
                 longitude < -180 ||
                 longitude > 180
             ) {
+
                 throw new Error("Koordinat lokasi tidak valid.");
+
             }
 
             return `https://www.google.com/maps?q=${latitude},${longitude}`;
+
         }
 
 
         default:
-            throw new Error("Jenis QR tidak dikenal.");
+
+            throw new Error("Jenis QR tidak ditemukan.");
 
     }
 
@@ -409,50 +560,85 @@ function getQRData() {
 
 
 // ==========================================
-// GENERATOR
+// GENERATOR INITIALIZATION
 // ==========================================
 
 function initializeGenerator() {
 
-    $("generateBtn").addEventListener("click", generateQR);
+    const generate = $("generateBtn");
+    const download = $("downloadBtn");
+    const copy = $("copyBtn");
 
-    $("downloadBtn").addEventListener("click", downloadQR);
+    if (generate) {
 
-    $("copyBtn").addEventListener("click", copyQRData);
+        generate.addEventListener("click", generateQR);
+
+    }
+
+    if (download) {
+
+        download.addEventListener("click", downloadQR);
+
+    }
+
+    if (copy) {
+
+        copy.addEventListener("click", copyQRData);
+
+    }
 
 }
 
+
+// ==========================================
+// GENERATE QR
+// ==========================================
 
 function generateQR() {
 
     try {
 
+        clearError();
+
         if (typeof QRCode === "undefined") {
-            throw new Error("QR Library gagal dimuat. Periksa koneksi internet.");
+
+            throw new Error(
+                "QR Library belum dimuat. Periksa koneksi internet."
+            );
+
         }
 
         const data = getQRData();
 
-        const size = Number($("qrSize").value);
+        const container = $("qrcode");
+        const placeholder = select(".qr-placeholder");
 
-        const dark = $("darkColor").value;
-        const light = $("lightColor").value;
+        if (!container) {
 
-        const correction = QRCode.CorrectLevel[
-            $("correction").value
-        ];
+            throw new Error("QR preview tidak ditemukan.");
 
-        const qrContainer = $("qrcode");
+        }
 
-        qrContainer.innerHTML = "";
+        const size = Number($("qrSize")?.value || 240);
 
-        qrContainer.style.display = "block";
+        const dark = $("darkColor")?.value || "#111111";
+        const light = $("lightColor")?.value || "#ffffff";
 
-        $(".qr-placeholder").style.display = "none";
+        const correctionValue = $("correction")?.value || "M";
 
-        qrContainer.style.background = light;
+        const correction =
+            QRCode.CorrectLevel[correctionValue] ??
+            QRCode.CorrectLevel.M;
 
-        qrInstance = new QRCode(qrContainer, {
+        container.innerHTML = "";
+        container.style.display = "block";
+        container.style.background = light;
+
+        if (placeholder) {
+            placeholder.style.display = "none";
+        }
+
+        qrInstance = new QRCode(container, {
 
             text: data,
 
@@ -468,17 +654,42 @@ function generateQR() {
 
         generatedData = data;
 
-        $("previewCaption").textContent =
-            currentType.toUpperCase() + " QR CODE";
+        const caption = $("previewCaption");
 
-        $("downloadBtn").disabled = false;
-        $("copyBtn").disabled = false;
+        if (caption) {
 
-        $("errorMsg").textContent = "";
+            caption.textContent =
+                currentType.toUpperCase() + " QR CODE";
+
+        }
+
+        if ($("downloadBtn")) {
+            $("downloadBtn").disabled = false;
+        }
+
+        if ($("copyBtn")) {
+            $("copyBtn").disabled = false;
+        }
+
+        // Scroll preview on mobile
+        if (window.innerWidth <= 700) {
+
+            setTimeout(() => {
+
+                $("qrFrame")?.scrollIntoView({
+                    behavior: "smooth",
+                    block: "center"
+                });
+
+            }, 200);
+
+        }
 
     } catch (error) {
 
-        $("errorMsg").textContent = error.message;
+        showError(error.message);
+
+        console.error("QR Generation Error:", error);
 
     }
 
@@ -491,38 +702,49 @@ function generateQR() {
 
 function downloadQR() {
 
-    const container = $("qrcode");
+    try {
 
-    const canvas = container.querySelector("canvas");
-    const img = container.querySelector("img");
+        const container = $("qrcode");
 
-    let imageData = null;
+        if (!container) return;
 
-    if (canvas) {
+        const canvas = container.querySelector("canvas");
+        const image = container.querySelector("img");
 
-        imageData = canvas.toDataURL("image/png");
+        let imageURL = "";
 
-    } else if (img) {
+        if (canvas) {
 
-        imageData = img.src;
+            imageURL = canvas.toDataURL("image/png");
+
+        } else if (image) {
+
+            imageURL = image.src;
+
+        }
+
+        if (!imageURL) {
+
+            throw new Error("QR code belum tersedia.");
+
+        }
+
+        const link = document.createElement("a");
+
+        link.href = imageURL;
+        link.download = "RafzQrGenerator.png";
+
+        document.body.appendChild(link);
+
+        link.click();
+
+        link.remove();
+
+    } catch (error) {
+
+        showError(error.message);
 
     }
-
-    if (!imageData) {
-        $("errorMsg").textContent = "QR code belum tersedia.";
-        return;
-    }
-
-    const link = document.createElement("a");
-
-    link.href = imageData;
-    link.download = "RafzQrGenerator.png";
-
-    document.body.appendChild(link);
-
-    link.click();
-
-    link.remove();
 
 }
 
@@ -535,20 +757,33 @@ async function copyQRData() {
 
     if (!generatedData) return;
 
+    const button = $("copyBtn");
+
     try {
+
+        if (!navigator.clipboard) {
+
+            throw new Error("Clipboard tidak didukung browser.");
+
+        }
 
         await navigator.clipboard.writeText(generatedData);
 
-        $("copyBtn").textContent = "Copied!";
+        if (button) {
 
-        setTimeout(() => {
-            $("copyBtn").textContent = "Copy";
-        }, 1500);
+            button.textContent = "Copied!";
 
-    } catch {
+            setTimeout(() => {
 
-        $("errorMsg").textContent =
-            "Tidak bisa menyalin. Browser mungkin membatasi clipboard.";
+                button.textContent = "Copy";
+
+            }, 1500);
+
+        }
+
+    } catch (error) {
+
+        showError(error.message);
 
     }
 
@@ -556,7 +791,7 @@ async function copyQRData() {
 
 
 // ==========================================
-// STACKED SCROLL ANIMATION
+// STACKED SCROLL RENDERING
 // ==========================================
 
 function initializeStackAnimation() {
@@ -566,29 +801,39 @@ function initializeStackAnimation() {
     );
 
     if (!("IntersectionObserver" in window)) {
-        return;
-    }
 
-    const observer = new IntersectionObserver((entries) => {
-
-        entries.forEach(entry => {
-
-            if (entry.isIntersecting) {
-
-                entry.target.classList.add("visible");
-
-                observer.unobserve(entry.target);
-
-            }
-
+        elements.forEach(element => {
+            element.classList.add("visible");
         });
 
-    }, {
+        return;
 
-        threshold: 0.12,
-        rootMargin: "0px 0px -35px 0px"
+    }
 
-    });
+    const observer = new IntersectionObserver(
+
+        (entries) => {
+
+            entries.forEach(entry => {
+
+                if (entry.isIntersecting) {
+
+                    entry.target.classList.add("visible");
+
+                    observer.unobserve(entry.target);
+
+                }
+
+            });
+
+        },
+
+        {
+            threshold: 0.10,
+            rootMargin: "0px 0px -40px 0px"
+        }
+
+    );
 
     elements.forEach((element, index) => {
 
@@ -606,101 +851,4 @@ function initializeStackAnimation() {
 
 // ==========================================
 // PARTICLE BACKGROUND
-// ==========================================
-
-function initializeParticles() {
-
-    const canvas = $("particleCanvas");
-
-    if (!canvas) return;
-
-    const ctx = canvas.getContext("2d");
-
-    let particles = [];
-
-    function resize() {
-
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-        canvas.width = window.innerWidth * dpr;
-        canvas.height = window.innerHeight * dpr;
-
-        canvas.style.width = window.innerWidth + "px";
-        canvas.style.height = window.innerHeight + "px";
-
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-        particles = [];
-
-        const count = Math.min(
-            65,
-            Math.floor(window.innerWidth / 7)
-        );
-
-        for (let i = 0; i < count; i++) {
-
-            particles.push({
-
-                x: Math.random() * window.innerWidth,
-                y: Math.random() * window.innerHeight,
-
-                size: Math.random() * 1.5 + .4,
-
-                speedX: (Math.random() - .5) * .25,
-                speedY: (Math.random() - .5) * .25,
-
-                alpha: Math.random() * .5 + .15
-
-            });
-
-        }
-
-    }
-
-
-    function animate() {
-
-        ctx.clearRect(
-            0,
-            0,
-            window.innerWidth,
-            window.innerHeight
-        );
-
-        particles.forEach(p => {
-
-            p.x += p.speedX;
-            p.y += p.speedY;
-
-            if (p.x < 0) p.x = window.innerWidth;
-            if (p.x > window.innerWidth) p.x = 0;
-
-            if (p.y < 0) p.y = window.innerHeight;
-            if (p.y > window.innerHeight) p.y = 0;
-
-            ctx.beginPath();
-
-            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-
-            ctx.fillStyle = `rgba(255,255,255,${p.alpha})`;
-
-            ctx.fill();
-
-        });
-
-        requestAnimationFrame(animate);
-
-    }
-
-    resize();
-
-    animate();
-
-    window.addEventListener("resize", resize);
-
-}
-
-
-// ==========================================
-// END
 // ==========================================
