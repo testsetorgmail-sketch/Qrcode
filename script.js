@@ -1,19 +1,18 @@
 // ==========================================
 // RAFZ QR GENERATOR
-// VERSION 3.0
-// STABLE EDITION
+// VERSION 4.0
+// COMPLETE EDITION
 // ==========================================
 
 "use strict";
-
 
 // ==========================================
 // DOM HELPER
 // ==========================================
 
-const $ = (id) => document.getElementById(id);
+const $ = id => document.getElementById(id);
 
-const select = (selector) => document.querySelector(selector);
+const select = selector => document.querySelector(selector);
 
 let currentType = "url";
 let generatedData = "";
@@ -26,22 +25,14 @@ let qrInstance = null;
 
 document.addEventListener("DOMContentLoaded", () => {
 
-    try {
+    initializeYear();
+    initializeTypes();
+    initializeFields();
+    initializeGenerator();
+    initializeStackAnimation();
+    initializeParticles();
 
-        initializeYear();
-        initializeTypes();
-        initializeFields();
-        initializeGenerator();
-        initializeParticles();
-        initializeStackAnimation();
-
-        console.log("RafzQrGenerator initialized successfully.");
-
-    } catch (error) {
-
-        console.error("Initialization error:", error);
-
-    }
+    console.log("RafzQrGenerator V4.0 Ready.");
 
 });
 
@@ -71,12 +62,13 @@ const typeFields = {
         <div class="field">
             <label>Website URL</label>
             <input
-                type="url"
+                type="text"
                 id="urlInput"
                 placeholder="https://example.com"
                 autocomplete="url"
+                inputmode="url"
             >
-            <small>Masukkan alamat website lengkap.</small>
+            <small>Masukkan link website yang ingin dijadikan QR.</small>
         </div>
     `,
 
@@ -114,11 +106,8 @@ const typeFields = {
     email: `
         <div class="field">
             <label>Email address</label>
-            <input
-                type="email"
-                id="emailAddress"
-                placeholder="hello@example.com"
-            >
+            <input type="email" id="emailAddress"
+                placeholder="hello@example.com">
         </div>
 
         <div class="field">
@@ -128,40 +117,30 @@ const typeFields = {
 
         <div class="field">
             <label>Message</label>
-            <textarea
-                id="emailMessage"
-                placeholder="Pesan email..."
-            ></textarea>
+            <textarea id="emailMessage"
+                placeholder="Pesan email..."></textarea>
         </div>
     `,
 
     phone: `
         <div class="field">
             <label>Phone number</label>
-            <input
-                type="tel"
-                id="phoneNumber"
-                placeholder="+628123456789"
-            >
+            <input type="tel" id="phoneNumber"
+                placeholder="+628123456789">
         </div>
     `,
 
     sms: `
         <div class="field">
             <label>Phone number</label>
-            <input
-                type="tel"
-                id="smsNumber"
-                placeholder="+628123456789"
-            >
+            <input type="tel" id="smsNumber"
+                placeholder="+628123456789">
         </div>
 
         <div class="field">
             <label>Message</label>
-            <textarea
-                id="smsMessage"
-                placeholder="Isi pesan..."
-            ></textarea>
+            <textarea id="smsMessage"
+                placeholder="Isi pesan..."></textarea>
         </div>
     `,
 
@@ -178,11 +157,8 @@ const typeFields = {
 
         <div class="field">
             <label>Email</label>
-            <input
-                id="contactEmail"
-                type="email"
-                placeholder="email@example.com"
-            >
+            <input type="email" id="contactEmail"
+                placeholder="email@example.com">
         </div>
 
         <div class="field">
@@ -194,22 +170,14 @@ const typeFields = {
     location: `
         <div class="field">
             <label>Latitude</label>
-            <input
-                type="number"
-                step="any"
-                id="latitude"
-                placeholder="-6.200000"
-            >
+            <input type="number" step="any"
+                id="latitude" placeholder="-6.200000">
         </div>
 
         <div class="field">
             <label>Longitude</label>
-            <input
-                type="number"
-                step="any"
-                id="longitude"
-                placeholder="106.816666"
-            >
+            <input type="number" step="any"
+                id="longitude" placeholder="106.816666">
         </div>
 
         <small>Masukkan koordinat Google Maps.</small>
@@ -224,47 +192,46 @@ const typeFields = {
 
 function initializeTypes() {
 
-    const buttons = document.querySelectorAll(".type-card");
+    const grid = $("typeGrid");
 
-    buttons.forEach(button => {
+    if (!grid) return;
 
-        button.addEventListener("click", () => {
+    grid.addEventListener("click", event => {
 
-            buttons.forEach(item => {
-                item.classList.remove("active");
-            });
+        const button = event.target.closest(".type-card");
 
-            button.classList.add("active");
+        if (!button || !grid.contains(button)) return;
 
-            currentType = button.dataset.type;
+        const type = button.dataset.type;
 
-            initializeFields();
+        if (!typeFields[type]) return;
 
-            resetPreview();
+        currentType = type;
 
-            clearError();
-
-            // Scroll menuju konfigurasi di mobile
-            if (window.innerWidth <= 700) {
-
-                const form = $("fields");
-
-                if (form) {
-
-                    setTimeout(() => {
-
-                        form.scrollIntoView({
-                            behavior: "smooth",
-                            block: "center"
-                        });
-
-                    }, 100);
-
-                }
-
-            }
-
+        grid.querySelectorAll(".type-card").forEach(item => {
+            item.classList.toggle("active", item === button);
         });
+
+        initializeFields();
+
+        resetPreview();
+
+        clearError();
+
+        // Mobile configuration navigation
+
+        if (window.innerWidth <= 700) {
+
+            setTimeout(() => {
+
+                $("fields")?.scrollIntoView({
+                    behavior: "smooth",
+                    block: "center"
+                });
+
+            }, 150);
+
+        }
 
     });
 
@@ -279,19 +246,15 @@ function initializeFields() {
 
     const container = $("fields");
 
-    if (!container) {
-        console.error("Fields container not found.");
-        return;
-    }
+    if (!container) return;
 
-    container.innerHTML =
-        typeFields[currentType] || typeFields.url;
+    container.innerHTML = typeFields[currentType] || typeFields.url;
 
 }
 
 
 // ==========================================
-// PREVIEW RESET
+// RESET PREVIEW
 // ==========================================
 
 function resetPreview() {
@@ -315,11 +278,13 @@ function resetPreview() {
     generatedData = "";
     qrInstance = null;
 
-    const download = $("downloadBtn");
-    const copy = $("copyBtn");
+    if ($("downloadBtn")) {
+        $("downloadBtn").disabled = true;
+    }
 
-    if (download) download.disabled = true;
-    if (copy) copy.disabled = true;
+    if ($("copyBtn")) {
+        $("copyBtn").disabled = true;
+    }
 
     const caption = $("previewCaption");
 
@@ -338,9 +303,9 @@ function showError(message) {
 
     const error = $("errorMsg");
 
-    if (error) {
-        error.textContent = message;
-    }
+    if (!error) return;
+
+    error.textContent = message;
 
 }
 
@@ -356,12 +321,18 @@ function clearError() {
 
 
 // ==========================================
-// ESCAPE WIFI DATA
+// INPUT HELPER
 // ==========================================
+
+function valueOf(id) {
+
+    return $(id)?.value?.trim() || "";
+
+}
 
 function escapeWifi(value) {
 
-    return value.replace(/([\\;,:"])/g, "\\$1");
+    return String(value).replace(/([\\;,:".])/g, "\\$1");
 
 }
 
@@ -375,41 +346,47 @@ function getQRData() {
     switch (currentType) {
 
         // WEBSITE
+
         case "url": {
 
-            const value = $("urlInput")?.value.trim();
+            let value = valueOf("urlInput");
 
             if (!value) {
                 throw new Error("Masukkan URL website terlebih dahulu.");
             }
 
+            // Automatically add HTTPS
+
+            if (!/^[a-zA-Z][a-zA-Z\d+.-]*:/.test(value)) {
+                value = "https://" + value;
+            }
+
             let parsed;
 
             try {
-
                 parsed = new URL(value);
-
             } catch {
-
-                throw new Error("URL tidak valid. Contoh: https://google.com");
-
+                throw new Error("Alamat URL tidak valid.");
             }
 
             if (!["http:", "https:"].includes(parsed.protocol)) {
-
                 throw new Error("URL harus menggunakan HTTP atau HTTPS.");
-
             }
 
-            return value;
+            if (!parsed.hostname.includes(".")) {
+                throw new Error("Masukkan alamat website yang valid.");
+            }
+
+            return parsed.href;
 
         }
 
 
         // TEXT
+
         case "text": {
 
-            const value = $("textInput")?.value.trim();
+            const value = valueOf("textInput");
 
             if (!value) {
                 throw new Error("Masukkan teks terlebih dahulu.");
@@ -421,14 +398,19 @@ function getQRData() {
 
 
         // WIFI
+
         case "wifi": {
 
-            const name = $("wifiName")?.value.trim();
+            const name = valueOf("wifiName");
             const password = $("wifiPassword")?.value || "";
             const security = $("wifiSecurity")?.value || "WPA";
 
             if (!name) {
-                throw new Error("Masukkan nama jaringan Wi-Fi.");
+                throw new Error("Masukkan nama Wi-Fi.");
+            }
+
+            if (security !== "nopass" && !password) {
+                throw new Error("Masukkan password Wi-Fi.");
             }
 
             return `WIFI:T:${security};S:${escapeWifi(name)};P:${escapeWifi(password)};;`;
@@ -437,14 +419,13 @@ function getQRData() {
 
 
         // EMAIL
+
         case "email": {
 
-            const email = $("emailAddress")?.value.trim();
+            const email = valueOf("emailAddress");
 
-            if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
                 throw new Error("Masukkan alamat email yang valid.");
-
             }
 
             const subject = encodeURIComponent(
@@ -461,9 +442,10 @@ function getQRData() {
 
 
         // PHONE
+
         case "phone": {
 
-            const phone = $("phoneNumber")?.value.trim();
+            const phone = valueOf("phoneNumber");
 
             if (!phone) {
                 throw new Error("Masukkan nomor telepon.");
@@ -475,9 +457,10 @@ function getQRData() {
 
 
         // SMS
+
         case "sms": {
 
-            const phone = $("smsNumber")?.value.trim();
+            const phone = valueOf("smsNumber");
 
             if (!phone) {
                 throw new Error("Masukkan nomor telepon.");
@@ -493,40 +476,44 @@ function getQRData() {
 
 
         // CONTACT
+
         case "contact": {
 
-            const name = $("contactName")?.value.trim();
-            const phone = $("contactPhone")?.value.trim();
-            const email = $("contactEmail")?.value.trim();
-            const org = $("contactOrg")?.value.trim();
+            const name = valueOf("contactName");
+            const phone = valueOf("contactPhone");
+            const email = valueOf("contactEmail");
+            const org = valueOf("contactOrg");
 
             if (!name) {
                 throw new Error("Masukkan nama kontak.");
             }
 
+            const escapeVCard = value =>
+                value.replace(/([\\,;])/g, "\\$1")
+                     .replace(/\n/g, "\\n");
+
             return [
                 "BEGIN:VCARD",
                 "VERSION:3.0",
-                `FN:${name}`,
-                `TEL:${phone}`,
-                `EMAIL:${email}`,
-                `ORG:${org}`,
+                `FN:${escapeVCard(name)}`,
+                phone ? `TEL:${escapeVCard(phone)}` : "",
+                email ? `EMAIL:${escapeVCard(email)}` : "",
+                org ? `ORG:${escapeVCard(org)}` : "",
                 "END:VCARD"
-            ].join("\n");
+            ].filter(Boolean).join("\r\n");
 
         }
 
 
         // LOCATION
+
         case "location": {
 
             const lat = $("latitude")?.value;
             const lng = $("longitude")?.value;
 
             if (lat === "" || lng === "" || lat == null || lng == null) {
-
                 throw new Error("Masukkan latitude dan longitude.");
-
             }
 
             const latitude = Number(lat);
@@ -540,9 +527,7 @@ function getQRData() {
                 longitude < -180 ||
                 longitude > 180
             ) {
-
                 throw new Error("Koordinat lokasi tidak valid.");
-
             }
 
             return `https://www.google.com/maps?q=${latitude},${longitude}`;
@@ -560,32 +545,16 @@ function getQRData() {
 
 
 // ==========================================
-// GENERATOR INITIALIZATION
+// GENERATOR EVENTS
 // ==========================================
 
 function initializeGenerator() {
 
-    const generate = $("generateBtn");
-    const download = $("downloadBtn");
-    const copy = $("copyBtn");
+    $("generateBtn")?.addEventListener("click", generateQR);
 
-    if (generate) {
+    $("downloadBtn")?.addEventListener("click", downloadQR);
 
-        generate.addEventListener("click", generateQR);
-
-    }
-
-    if (download) {
-
-        download.addEventListener("click", downloadQR);
-
-    }
-
-    if (copy) {
-
-        copy.addEventListener("click", copyQRData);
-
-    }
+    $("copyBtn")?.addEventListener("click", copyQRData);
 
 }
 
@@ -601,27 +570,21 @@ function generateQR() {
         clearError();
 
         if (typeof QRCode === "undefined") {
-
-            throw new Error(
-                "QR Library belum dimuat. Periksa koneksi internet."
-            );
-
+            throw new Error("QR Library belum dimuat. Periksa internet.");
         }
 
         const data = getQRData();
 
         const container = $("qrcode");
-        const placeholder = select(".qr-placeholder");
 
         if (!container) {
-
             throw new Error("QR preview tidak ditemukan.");
-
         }
 
         const size = Number($("qrSize")?.value || 240);
 
         const dark = $("darkColor")?.value || "#111111";
+
         const light = $("lightColor")?.value || "#ffffff";
 
         const correctionValue = $("correction")?.value || "M";
@@ -630,9 +593,17 @@ function generateQR() {
             QRCode.CorrectLevel[correctionValue] ??
             QRCode.CorrectLevel.M;
 
+        if (!Number.isFinite(size) || size < 100 || size > 1000) {
+            throw new Error("Ukuran QR tidak valid.");
+        }
+
         container.innerHTML = "";
+
         container.style.display = "block";
+
         container.style.background = light;
+
+        const placeholder = select(".qr-placeholder");
 
         if (placeholder) {
             placeholder.style.display = "none";
@@ -657,10 +628,7 @@ function generateQR() {
         const caption = $("previewCaption");
 
         if (caption) {
-
-            caption.textContent =
-                currentType.toUpperCase() + " QR CODE";
-
+            caption.textContent = currentType.toUpperCase() + " QR CODE";
         }
 
         if ($("downloadBtn")) {
@@ -671,7 +639,8 @@ function generateQR() {
             $("copyBtn").disabled = false;
         }
 
-        // Scroll preview on mobile
+        // Mobile preview navigation
+
         if (window.innerWidth <= 700) {
 
             setTimeout(() => {
@@ -681,7 +650,7 @@ function generateQR() {
                     block: "center"
                 });
 
-            }, 200);
+            }, 250);
 
         }
 
@@ -689,7 +658,7 @@ function generateQR() {
 
         showError(error.message);
 
-        console.error("QR Generation Error:", error);
+        console.error("QR Error:", error);
 
     }
 
@@ -697,7 +666,7 @@ function generateQR() {
 
 
 // ==========================================
-// DOWNLOAD PNG
+// DOWNLOAD QR PNG
 // ==========================================
 
 function downloadQR() {
@@ -706,9 +675,12 @@ function downloadQR() {
 
         const container = $("qrcode");
 
-        if (!container) return;
+        if (!container || !generatedData) {
+            throw new Error("Buat QR code terlebih dahulu.");
+        }
 
         const canvas = container.querySelector("canvas");
+
         const image = container.querySelector("img");
 
         let imageURL = "";
@@ -724,14 +696,13 @@ function downloadQR() {
         }
 
         if (!imageURL) {
-
-            throw new Error("QR code belum tersedia.");
-
+            throw new Error("QR code belum siap diunduh.");
         }
 
         const link = document.createElement("a");
 
         link.href = imageURL;
+
         link.download = "RafzQrGenerator.png";
 
         document.body.appendChild(link);
@@ -761,22 +732,39 @@ async function copyQRData() {
 
     try {
 
-        if (!navigator.clipboard) {
+        if (navigator.clipboard && window.isSecureContext) {
 
-            throw new Error("Clipboard tidak didukung browser.");
+            await navigator.clipboard.writeText(generatedData);
+
+        } else {
+
+            const textarea = document.createElement("textarea");
+
+            textarea.value = generatedData;
+
+            textarea.style.position = "fixed";
+            textarea.style.opacity = "0";
+
+            document.body.appendChild(textarea);
+
+            textarea.select();
+
+            const success = document.execCommand("copy");
+
+            textarea.remove();
+
+            if (!success) {
+                throw new Error("Gagal menyalin data.");
+            }
 
         }
-
-        await navigator.clipboard.writeText(generatedData);
 
         if (button) {
 
             button.textContent = "Copied!";
 
             setTimeout(() => {
-
                 button.textContent = "Copy";
-
             }, 1500);
 
         }
@@ -792,6 +780,7 @@ async function copyQRData() {
 
 // ==========================================
 // STACKED SCROLL RENDERING
+// FADE IN + FADE OUT
 // ==========================================
 
 function initializeStackAnimation() {
@@ -810,36 +799,37 @@ function initializeStackAnimation() {
 
     }
 
-    const observer = new IntersectionObserver(
+    const observer = new IntersectionObserver(entries => {
 
-        (entries) => {
+        entries.forEach(entry => {
 
-            entries.forEach(entry => {
+            const element = entry.target;
 
-                if (entry.isIntersecting) {
+            if (entry.isIntersecting) {
 
-                    entry.target.classList.add("visible");
+                element.classList.add("visible");
 
-                    observer.unobserve(entry.target);
+            } else {
 
-                }
+                element.classList.remove("visible");
 
-            });
+            }
 
-        },
+        });
 
-        {
-            threshold: 0.10,
-            rootMargin: "0px 0px -40px 0px"
-        }
+    }, {
 
-    );
+        threshold: 0.12,
+
+        rootMargin: "0px 0px -35px 0px"
+
+    });
 
     elements.forEach((element, index) => {
 
         element.style.setProperty(
             "--reveal-delay",
-            `${(index % 3) * 100}ms`
+            `${(index % 4) * 90}ms`
         );
 
         observer.observe(element);
@@ -850,5 +840,316 @@ function initializeStackAnimation() {
 
 
 // ==========================================
-// PARTICLE BACKGROUND
+// ABSTRACT PARTICLE FLOW
+// SCROLL REACTIVE BACKGROUND
+// ==========================================
+
+function initializeParticles() {
+
+    const canvas = $("particleCanvas");
+
+    if (!canvas) return;
+
+    const ctx = canvas.getContext("2d");
+
+    if (!ctx) return;
+
+    let width = 0;
+    let height = 0;
+
+    let particles = [];
+
+    let animationId = null;
+
+    let scrollY = window.scrollY;
+    let previousScroll = scrollY;
+
+    let scrollVelocity = 0;
+
+    let lastFrame = 0;
+
+    const mobile = window.innerWidth < 700;
+
+    const particleCount = mobile ? 35 : 75;
+
+    const connectionDistance = mobile ? 85 : 125;
+
+    // ======================================
+    // RESIZE
+    // ======================================
+
+    function resize() {
+
+        const dpr = Math.min(
+            window.devicePixelRatio || 1,
+            1.5
+        );
+
+        width = window.innerWidth;
+
+        height = window.innerHeight;
+
+        canvas.width = width * dpr;
+
+        canvas.height = height * dpr;
+
+        canvas.style.width = width + "px";
+
+        canvas.style.height = height + "px";
+
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        createParticles();
+
+    }
+
+
+    // ======================================
+    // CREATE PARTICLES
+    // ======================================
+
+    function createParticles() {
+
+        particles = [];
+
+        for (let i = 0; i < particleCount; i++) {
+
+            particles.push({
+
+                x: Math.random() * width,
+
+                y: Math.random() * height,
+
+                size: Math.random() * 1.5 + .4,
+
+                speedX: (Math.random() - .5) * .35,
+
+                speedY: (Math.random() - .5) * .35,
+
+                opacity: Math.random() * .5 + .2,
+
+                depth: Math.random() * .8 + .2,
+
+                phase: Math.random() * Math.PI * 2
+
+            });
+
+        }
+
+    }
+
+
+    // ======================================
+    // SCROLL TRACKING
+    // ======================================
+
+    window.addEventListener("scroll", () => {
+
+        scrollY = window.scrollY;
+
+    }, { passive: true });
+
+
+    // ======================================
+    // DRAW PARTICLES
+    // ======================================
+
+    function drawParticles(time) {
+
+        ctx.clearRect(0, 0, width, height);
+
+        const difference = scrollY - previousScroll;
+
+        scrollVelocity += (
+            difference - scrollVelocity
+        ) * .12;
+
+        previousScroll = scrollY;
+
+        const influence = Math.max(
+            -8,
+            Math.min(8, scrollVelocity * .12)
+        );
+
+
+        // PARTICLE MOVEMENT
+
+        particles.forEach(p => {
+
+            p.phase += .008;
+
+            const floatingX =
+                Math.sin(time * .0004 + p.phase) * .25;
+
+            const floatingY =
+                Math.cos(time * .0005 + p.phase) * .25;
+
+            p.x += p.speedX + floatingX;
+
+            p.y += p.speedY + floatingY;
+
+            // Scroll reaction
+
+            p.y -= influence * p.depth;
+
+            // Loop boundaries
+
+            if (p.y < -10) p.y = height + 10;
+
+            if (p.y > height + 10) p.y = -10;
+
+            if (p.x < -10) p.x = width + 10;
+
+            if (p.x > width + 10) p.x = -10;
+
+            // Pulse
+
+            const pulse =
+                Math.sin(time * .001 + p.phase) * .15;
+
+            const alpha = Math.max(
+                .05,
+                Math.min(.85, p.opacity + pulse)
+            );
+
+            // Main particle
+
+            ctx.beginPath();
+
+            ctx.arc(
+                p.x,
+                p.y,
+                p.size,
+                0,
+                Math.PI * 2
+            );
+
+            ctx.fillStyle =
+                `rgba(255,255,255,${alpha})`;
+
+            ctx.fill();
+
+        });
+
+
+        // ==================================
+        // CONNECT PARTICLES
+        // ==================================
+
+        for (let i = 0; i < particles.length; i++) {
+
+            for (let j = i + 1; j < particles.length; j++) {
+
+                const p1 = particles[i];
+
+                const p2 = particles[j];
+
+                const dx = p1.x - p2.x;
+
+                const dy = p1.y - p2.y;
+
+                const distance = Math.sqrt(
+                    dx * dx + dy * dy
+                );
+
+                if (distance < connectionDistance) {
+
+                    const opacity =
+                        (1 - distance / connectionDistance) * .13;
+
+                    ctx.beginPath();
+
+                    ctx.moveTo(p1.x, p1.y);
+
+                    ctx.lineTo(p2.x, p2.y);
+
+                    ctx.strokeStyle =
+                        `rgba(220,220,220,${opacity})`;
+
+                    ctx.lineWidth = .6;
+
+                    ctx.stroke();
+
+                }
+
+            }
+
+        }
+
+    }
+
+
+    // ======================================
+    // ANIMATION LOOP
+    // ======================================
+
+    function animate(time) {
+
+        // Limit rendering on mobile
+
+        if (time - lastFrame >= 30) {
+
+            drawParticles(time);
+
+            lastFrame = time;
+
+        }
+
+        animationId = requestAnimationFrame(animate);
+
+    }
+
+
+    // ======================================
+    // VISIBILITY OPTIMIZATION
+    // ======================================
+
+    function startAnimation() {
+
+        if (animationId) return;
+
+        animationId = requestAnimationFrame(animate);
+
+    }
+
+    function stopAnimation() {
+
+        if (!animationId) return;
+
+        cancelAnimationFrame(animationId);
+
+        animationId = null;
+
+    }
+
+    document.addEventListener("visibilitychange", () => {
+
+        if (document.hidden) {
+
+            stopAnimation();
+
+        } else {
+
+            startAnimation();
+
+        }
+
+    });
+
+
+    // ======================================
+    // INITIALIZE
+    // ======================================
+
+    resize();
+
+    window.addEventListener("resize", resize);
+
+    startAnimation();
+
+}
+
+
+// ==========================================
+// END RAFZ QR GENERATOR V4.0
 // ==========================================
